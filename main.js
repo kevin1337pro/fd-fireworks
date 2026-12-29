@@ -79,18 +79,27 @@
   });
   seek.addEventListener('blur',()=>{dirty=true;wake()});
   const sound=$('.sound');
-  sound.addEventListener('click',async()=>{
+  async function toggleSound(){
     const enabled=sound.getAttribute('aria-pressed')==='true';
+    const buttons=all('.sound,.studio-sound');
     let on=false;
     if(enabled)pyroSound.disable();
     else {
-      sound.disabled=true;
+      buttons.forEach(b=>b.disabled=true);
       on=await pyroSound.enable();
-      sound.disabled=false;
+      buttons.forEach(b=>b.disabled=false);
     }
-    sound.setAttribute('aria-pressed',String(on));
-    sound.setAttribute('aria-label',on?'Ton ausschalten':enabled?'Ton einschalten':'Ton nicht verfügbar. Erneut versuchen');
+    const label=on?'Ton ausschalten':enabled?'Ton einschalten':'Ton nicht verfügbar. Erneut versuchen';
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed',String(on));
+      button.setAttribute('aria-label',label);
+      button.title=label;
+    }
     $('.sound-label').textContent=on?'Ton an':enabled?'Ton aus':'Kein Ton';
+  }
+  sound.addEventListener('click',toggleSound);
+  $('#studio').addEventListener('click',e=>{
+    if(e.target.closest('.studio-sound'))toggleSound();
   });
   let x0=0,y0=0;
   stage.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY});

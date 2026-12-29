@@ -11,7 +11,9 @@
     ['255,142,48','255,206,125','255,246,209'],
     ['224,64,229','255,110,193','255,219,251'],
     ['61,126,255','115,188,255','217,248,255'],
-    ['253,37,42','254,93,42','255,201,146']
+    ['253,37,42','254,93,42','255,201,146'],
+    ['10,229,173','79,255,214','212,255,251'],
+    ['152,187,238','223,237,255','255,255,255']
   ];
   function sprite(rgb, soft) {
     const im = document.createElement('canvas'), s = soft ? 128 : 48;
@@ -45,7 +47,9 @@
       stars.push({dx,dy,depth:1+.16*z,drift:(rand()-.36)*.034,life:duration*(.55+rand()*.53)*(core?.7:1),
         power:.48+rand()*.52,phase:rand()*8,scale:.51+rand()*.93,core,white:rand()<.16,swirl:rand()-.5});
     }
-    return {time,x,y,r,color,type,lead,stars,will,palm,ring,life:duration*1.09,
+    const tail=will?.99:palm?.67:ring?.19:.39;
+    const weight=will?.36:palm?.245:.195;
+    return {time,x,y,r,color,type,lead,stars,will,palm,ring,tail,weight,life:duration*1.09,
       launchX:x+(rand()-.5)*.11,wiggle:(rand()-.5)*.035,phase:rand()*12};
   }
   // Seconds, horizontal and vertical centre, radius, palette, pattern, rise time.
@@ -78,6 +82,65 @@
     [11.16,.76,.54,.16,1,'palm',.7]
   ];
   const show=cues.map((a,i)=>shell(...a,i+1));
+
+  // Sample the outline by arc length. Equal angular steps would leave dark
+  // gaps along the sides and a bright knot at the cleft of the heart.
+  const heart = [];
+  let heartLength=0;
+  for(let i=0;i<=256;i++){
+    const a=TAU*i/256, x=Math.sin(a)**3;
+    const y=(-13*Math.cos(a)+5*Math.cos(a*2)+2*Math.cos(a*3)+Math.cos(a*4)-2)/16;
+    if(i)heartLength+=Math.hypot(x-heart[i-1].x,y-heart[i-1].y);
+    heart.push({x,y,length:heartLength});
+  }
+  function studioShell(time,x,y,r,color,type,lead,seed){
+    const s=shell(time,x,y,r,color,type,lead,seed);
+    const rand=random(seed*32479+521);
+    if(type==='peony'){
+      s.tail=.51;
+    }else if(s.palm){
+      // Separate plumes launch upwards, then fall in broad parallel arcs.
+      s.tail=1.06;
+      s.weight=.53;
+      for(let i=0;i<s.stars.length;i++){
+        const a=s.stars[i], angle=(i%9-4)*.37+.07*(rand()-.5);
+        const speed=.84+rand()*.21;
+        a.dx=Math.sin(angle)*speed;
+        a.dy=-Math.cos(angle)*speed;
+        a.depth=.84+rand()*.22;
+      }
+    }else if(type==='heart'||type==='spiral'||s.ring){
+      s.outline=true;
+      s.spin=type==='spiral';
+      s.weight=.105;
+      s.tail=s.spin?.16:.099;
+      s.life=2.36;
+      const count=s.stars.length;
+      let k=1;
+      for(let i=0;i<count;i++){
+        const a=s.stars[i], u=(i+rand()*.56)/count;
+        const radius=.975+rand()*.05;
+        if(type==='heart'){
+          const d=u*heartLength;
+          while(heart[k].length<d) k++;
+          const p=heart[k-1], q=heart[k], f=(d-p.length)/(q.length-p.length);
+          a.dx=(p.x+f*(q.x-p.x))*radius;
+          a.dy=(p.y+f*(q.y-p.y))*radius;
+        }else{
+          const arm=s.spin?Math.sqrt(u):1;
+          const angle=s.spin?i%3*TAU/3-3.85*arm+s.phase:u*TAU;
+          a.dx=Math.cos(angle)*arm*radius;
+          a.dy=Math.sin(angle)*arm*radius;
+        }
+        if(s.spin)a.power*=.76+.15*u;
+        a.core=false;
+        a.life=s.life*(.73+.27*rand());
+        a.depth=.95+rand()*.10;
+        a.drift*=.48;
+      }
+    }
+    return s;
+  }
   const randomDot=random(5843);
   const cinders=Array.from({length:138},()=>({
     x:randomDot(), y:randomDot(), r:randomDot()**3, a:randomDot(),phase:randomDot()*TAU,v:.012+randomDot()*.046
@@ -89,7 +152,13 @@
   const water=.887;
   window.createSky = function(canvas) {
     const ctx=canvas.getContext('2d');
-    let W=1,H=1,unit=1,waterY,small,last=0,live=[],idx=483,photo=[];
+    let W=1,H=1,unit=1,waterY,small,last=0,live=[],idx=483,photo=[],timeline=show;
+    function setCues(list){
+      timeline=list.map(([t,x,y,r,color,type,lead,seed],i)=>
+        studioShell(t,x,y,r,color,type,lead,seed??i+1));
+      live=[];
+      last=0;
+    }
     const resize=()=>{
       W=canvas.clientWidth;H=canvas.clientHeight;
       small=W<720;
@@ -136,7 +205,7 @@
     function reflection(x,r,c,alpha,t){
       if(waterY>=H) return;
       const dy=H-waterY;
-      light(c.glow,x,waterY+dy*.31,r,alpha*.15,dy*.89);
+      light(c.glow,x,waterY+dy*.31,r,alpha*(timeline===show?.15:.31),dy*.89);
       ctx.fillStyle=c.color;
       for(const [u,v,k,f] of ripples){
         const a=alpha*(1-v*.7)*(1-Math.abs(u)*1.76)*(.55+.4*Math.sin(f*12+t*3));
@@ -171,36 +240,51 @@
     }
     function drawShell(s,t,clock,alpha=1){
       if(t< -s.lead || t>s.life) return;
+      const studio=timeline!==show;
       const x=s.x*W, y=s.y*H, r=s.r*unit,c=colors[s.color];
       if(t<.43)rise(s,t,x,y);
       if(t<0)return;
       const bloom=clamp(1-t/s.life), burst=Math.exp(-8*t);
-      const expand=air(t), weight=(s.will?.36:s.palm?.245:.195);
+      const expand=air(t), {weight,tail}=s;
       light(c.glow,x,y+r*.24*t,r*(1.52+.25*t),(.18*bloom+.50*burst)*alpha);
       light(c.glow,x,y,r*(.28+expand*.68),(.48*bloom*bloom+.29*burst)*alpha);
       light(c.point,x,y,r*(.15+.51*burst),(.5*bloom+.5*burst)*alpha);
+      if(studio){
+        light(c.glow,x,y+r*.25,r*2.15,bloom*.10*alpha);
+        light(c.glow,x,waterY-r*.08,r*.97,(bloom*.095+burst*.1)*alpha,r*.32);
+      }
       reflection(x,r*.92,c,(bloom*.6+burst*.26)*alpha,clock);
       if(t<.014)return;
-      const tail=s.will?.99:s.palm?.67:s.ring?.19:.39;
       const grav=drop(t,weight);
-      const skip=small && s.r<.29 && !s.palm ? 2:1;
+      const skip=small && s.r<.29 && !s.palm && !s.outline ? 2:1;
+      const size=studio?Math.min(1.34,.5+unit/1370):Math.min(1.4,unit/775);
+      // Each spiral arm turns as it expands. Rotate the trail too so its
+      // curved streaks stay tangent to the pinwheel in either seek direction.
+      const cos=s.spin?Math.cos(1.6*t):1, sin=s.spin?Math.sin(1.6*t):0;
       for(let i=0;i<s.stars.length;i+=skip){
         const a=s.stars[i];
         if(t>a.life)continue;
         const m=clamp((a.life-t)*1.6),strength=alpha*a.power*m;
-        const ax=r*a.dx,ay=r*a.dy,g=r*a.depth;
+        const ax=r*(a.dx*cos-a.dy*sin),ay=r*(a.dy*cos+a.dx*sin),g=r*a.depth;
         const hx=x+ax*expand+r*t*a.drift, hy=y+ay*expand+g*grav;
         if(hx<-r*.3||hx>W+r*.3||hy<-r*.25||hy>waterY)continue;
         const sparkle=(.55+.45*Math.sin(6.7*clock+a.phase*14.23+t*5.3)**2);
         const start=Math.max(0,t-tail*(.5+.52*a.scale)),mid=(start+t)*.5;
-        const E=air(start),M=air(mid),tx=x+ax*E+r*start*a.drift,ty=y+ay*E+g*drop(start,weight);
-        const cx=2*(x+ax*M+r*mid*a.drift)-(tx+hx)*.5;
-        const cy=2*(y+ay*M+g*drop(mid,weight))-(ty+hy)*.5;
-        const line=Math.max(.48,Math.min(1.4,unit/775)*a.scale);
+        const E=air(start),M=air(mid);
+        let tx=x+ax*E+r*start*a.drift, ty=y+ay*E+g*drop(start,weight);
+        let mx=x+ax*M+r*mid*a.drift, my=y+ay*M+g*drop(mid,weight);
+        if(s.spin){
+          const angle=(start-t)*1.6;
+          const u=Math.cos(angle)-1,v=Math.sin(angle),p=Math.cos(angle/2)-1,q=Math.sin(angle/2);
+          tx+=(ax*u-ay*v)*E;ty+=(ay*u+ax*v)*E;
+          mx+=(ax*p-ay*q)*M;my+=(ay*p+ax*q)*M;
+        }
+        const cx=2*mx-(tx+hx)*.5,cy=2*my-(ty+hy)*.5;
+        const line=Math.max(studio?.57:.48,size*a.scale);
         // Wide halo and fine incandescent path share the same ballistic curve.
         ctx.beginPath();ctx.moveTo(tx,ty);ctx.quadraticCurveTo(cx,cy,hx,hy);
-        if(i%3===0){
-          ctx.strokeStyle=c.base;ctx.globalAlpha=strength*.14;ctx.lineWidth=line*3.4;ctx.stroke();
+        if(i%3===0 || s.outline){
+          ctx.strokeStyle=c.base;ctx.globalAlpha=strength*(studio?.24:.14);ctx.lineWidth=line*3.4;ctx.stroke();
         }
         ctx.strokeStyle=a.white||a.core?c.white:c.color;
         ctx.globalAlpha=strength*(.22+.61*sparkle)*(1-.32*expand);
@@ -214,7 +298,8 @@
             light(a.white?c.point:c.star,px,py,(1.6+1.9*k)*line,strength*(1-.68*l)*blink);
           }
         }
-        const radius=(3.8+1.8*sparkle)*line;
+        const radius=((studio?5.25:3.8)+1.8*sparkle)*line;
+        if(studio && i%5===0)light(c.glow,hx,hy,radius*2,strength*.19*sparkle);
         light(a.core||a.white?c.point:c.star,hx,hy,radius,strength*(.47+.7*sparkle));
         if(a.power>.62){
           ctx.fillStyle=c.white;ctx.globalAlpha=strength*sparkle;
@@ -225,7 +310,8 @@
     function shoot(x,y,now,color,type,silent=false){
       if(live.length>7 || (live.length && now-live.at(-1).start<.12))return;
       idx++;
-      const s=shell(now+.52,clamp(x),Math.min(.76,Math.max(.09,y)),.22+Math.random()*.11,color ?? [1,0,2,1,3][idx%5],
+      const make=timeline===show?shell:studioShell;
+      const s=make(now+.52,clamp(x),Math.min(.76,Math.max(.09,y)),.22+Math.random()*.11,color ?? [1,0,2,1,3][idx%5],
         type ?? ['willow','peony','ring','palm'][idx%4],.52,idx);
       s.start=now; s.heard=silent; live.push(s);
       if(!silent)window.pyroSound.launch(x*2-1);
@@ -237,13 +323,14 @@
         if(cover>.04)glints(clock,cover);
         ambient(clock,.26+cover*.61);
       }
-      if(time>.001) {
-        for(const s of show) {
+      if(time>.001 || timeline!==show) {
+        for(const s of timeline) {
           if(!muted && time>last && time-last<.51){
-            if(last<s.time-s.lead && time>=s.time-s.lead)window.pyroSound.launch(s.x*2-1);
+            const launch=s.time-s.lead;
+            if((last<launch||(timeline!==show && last===0)) && time>=launch)window.pyroSound.launch(s.x*2-1);
             if(last<s.time && time>=s.time)window.pyroSound.burst(s.x*2-1,Math.min(1,s.r*2.7));
           }
-          drawShell(s,time-s.time,clock);
+          drawShell(s,time-s.time,timeline===show?clock:time);
         }
       }
       last=time;
@@ -257,6 +344,6 @@
       ctx.globalAlpha=1;
       return live.length>0;
     }
-    resize(); return {resize,paint,shoot,reset(){live=[]}};
+    resize(); return {resize,paint,shoot,setCues,reset(){live=[]}};
   };
 })();
