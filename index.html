@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07070a">
+  <meta name="robots" content="noindex,nofollow">
+  <title>FD Fireworks · Interaktives Website-Konzept von PHINIX.MEDIA</title>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="FD Fireworks · Wir zünden Emotionen.">
+  <meta property="og:description" content="Scrolle durch die Nacht und gestalte deine eigene Feuerwerksshow. Ein Website-Konzept von PHINIX.MEDIA.">
+  <meta property="og:image" content="https://kevin1337pro.github.io/fd-fireworks/assets/himmel.webp">
+  <meta property="og:image:alt" content="Ein goldfarbenes Feuerwerk über dem Wasser">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="description" content="Erlebe eine interaktive Feuerwerksshow. FD Fireworks aus Bottrop plant Feuerwerke und Bühneneffekte für Hochzeiten, Festivals und Firmenevents.">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" as="font" href="assets/display.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="assets/manrope.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="assets/himmel.webp" type="image/webp">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="sfx.js"></script>
+  <script defer src="sky.js"></script>
+  <script defer src="main.js"></script>
+  <script defer src="studio.js"></script>
+  <script defer src="motion.js"></script>
+</head>
+<body>
+  <svg style="position:absolute;width:0;height:0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M5 4.1c0-1.3 1.4-2.1 2.5-1.5l13 7.9a1.7 1.7 0 0 1 0 3l-13 7.9c-1.1.6-2.5-.2-2.5-1.5z" fill="currentColor"/></symbol>
+    <symbol id="spark" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round">
+      <path d="M14 1v8m0 10v8M1 14h8m10 0h8M5 5l5 5m8 8 5 5M5 23l5-5m8-8 5-5"/>
+      <path d="m10.5 5.6 1 2.4m5 12 1 2.4m-12-5 2.4-1m12.2-5 2.4-1m-17 0 2.4 1m12.2 5 2.4 1m-12 5 1-2.4m5-12 1-2.4" stroke-width="1.3"/>
+    </g></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3h5v18H5zm9 0h5v18h-5z"/></symbol>
+    <symbol id="again" viewBox="0 0 24 24"><path d="M4 10a8.6 8.6 0 1 1 1.3 7M3.7 4v6h6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs></svg>
+  <a class="skip" href="#leistungen">Direkt zu den Leistungen</a>
+  <header id="header">
+    <div class="topbar wrap">
+      <a class="brand" href="#start" aria-label="FD Fireworks – Start"><img src="assets/fd-fireworks.svg" width="270" height="51" alt="FD Fireworks"><span>Konzept von PHINIX.MEDIA</span></a>
+      <nav aria-label="Hauptmenü" id="nav">
+        <a href="#start" aria-current="location">Start</a>
+        <a href="#leistungen">Leistungen</a>
+        <a href="#studio">Show-Designer</a>
+        <a href="#ablauf">Ablauf</a>
+        <a href="#kontakt">Kontakt</a>
+      </nav>
+      <div class="top-tools">
+        <a class="pill top-cta" href="#anfrage">Show anfragen<svg aria-hidden="true"><use href="#spark"/></svg></a>
+        <button type="button" class="menu" aria-expanded="false" aria-label="Menü öffnen" aria-controls="nav"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="start" aria-labelledby="headline">
+      <div class="stage">
+        <div class="backdrop" aria-hidden="true">
+          <img class="night" src="assets/nacht.webp" alt="">
+          <img class="cover" src="assets/himmel.webp" alt="" fetchpriority="high">
+          <div class="shade"></div>
+        </div>
+        <canvas id="sky" aria-hidden="true"></canvas>
+        <div class="intro wrap">
+          <p class="eyebrow">Event- &amp; Pyrotechnik</p>
+          <h1 id="headline"><span>Wir zünden</span> <em>Emotionen.</em></h1>
+          <p class="lead">Individuelle Feuerwerke und spektakuläre Showeffekte für Hochzeiten, Festivals und Firmenevents.</p>
+          <div class="intro-actions">
+          <button type="button" class="start-show"><span class="play-disc"><svg aria-hidden="true"><use href="#play"/></svg></span>Show starten</button>
+          <a class="make" href="#studio">Selbst gestalten</a>
+          </div>
+        </div>
+        <div class="controls wrap">
+          <button class="scroll-start" type="button"><span class="mouse"></span>Zum Zünden scrollen</button>
+          <div class="transport" hidden>
+            <button type="button" class="control-play" aria-label="Show fortsetzen"><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <span class="act">Auftakt</span>
+            <input id="seek" aria-label="Fortschritt der Feuerwerksshow" type="range" min="0" max="1200" value="0">
+            <span class="timer">0:00</span>
+            <a class="next" href="#leistungen">Leistungen</a>
+          </div>
+          <button type="button" class="sound" aria-label="Ton einschalten" aria-pressed="false">
+            <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="sound-label">Ton aus</span>
+          </button>
+        </div>
+        <div class="sky-hint"><svg aria-hidden="true"><use href="#spark"/></svg><span>Zum Zünden in den Himmel tippen</span></div>
+      </div>
+    </section>
+    <section id="leistungen" class="wrap section" aria-labelledby="shows">
+      <p class="eyebrow">Unsere Leistungen</p>
+      <h2 id="shows">Dein Anlass. <em>Deine Show.</em></h2>
+      <div class="portfolio">
+        <article class="scene">
+          <img src="assets/hochzeit.webp" width="508" height="1024" loading="lazy" alt="Ein Brautpaar vor einem goldenen Feuerregen">
+          <div class="scene-copy">
+            <h3><button aria-expanded="false" aria-controls="love">Hochzeiten<span class="plus"></span></button></h3>
+            <div class="detail" id="love" inert><div>
+              <p>Euer Lied beginnt, und über euch fällt ein goldener Funkenregen. Oder ihr eröffnet die Tanzfläche mit Bodennebel und kalten Funken.</p>
+              <a class="request" data-type="Hochzeit" href="#anfrage">Hochzeit anfragen</a>
+            </div></div>
+          </div>
+        </article>
+        <article class="scene">
+          <img src="assets/buehne.webp" width="508" height="1024" loading="lazy" alt="Eine Konzertbühne mit Flammensäulen im Scheinwerferlicht">
+          <div class="scene-copy">
+            <h3><button aria-expanded="false" aria-controls="gig">Bühne &amp; Festival<span class="plus"></span></button></h3>
+            <div class="detail" id="gig" inert><div>
+              <p>Flammensäulen beim ersten Beat oder Konfetti zur Zugabe? Wir stimmen die Effekte mit eurer Bühnencrew auf den Ablauf ab.</p>
+              <a class="request" data-type="Bühne &amp; Festival" href="#anfrage">Bühnenshow anfragen</a>
+            </div></div>
+          </div>
+        </article>
+        <article class="scene">
+          <img src="assets/firma.webp" width="508" height="1024" loading="lazy" alt="Goldenes und violettes Feuerwerk über einem Förderturm im Ruhrgebiet">
+          <div class="scene-copy">
+            <h3><button aria-expanded="false" aria-controls="business">Firmenevents<span class="plus"></span></button></h3>
+            <div class="detail" id="business" inert><div>
+              <p>Ein Jubiläum unter freiem Himmel oder die Premiere eures Produkts. Wir planen einen gezielten Effekt für die Enthüllung oder ein Feuerwerk zum Abschluss.</p>
+              <a class="request" data-type="Firmenevent" href="#anfrage">Firmenevent anfragen</a>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section id="studio" class="wrap section" aria-label="Show gestalten"></section>
+    <section id="ablauf" class="wrap section" aria-labelledby="process">
+      <div class="process-intro">
+        <p class="eyebrow">So läuft’s ab</p>
+        <h2 id="process">Von der Idee<br><em>zum Finale.</em></h2>
+      </div>
+      <ol class="steps">
+        <li><h3>Erzähl uns von deinem Event</h3><p>Wann feiert ihr, wo und mit wie vielen Gästen? Schon mit diesen Angaben können wir gemeinsam erste Ideen entwickeln.</p></li>
+        <li><h3>Wir prüfen den Ort</h3><p>Wir klären, was an eurer Location möglich ist, und kümmern uns um die nötigen Genehmigungen. Auf dieser Basis erhältst du dein Angebot.</p></li>
+        <li><h3>Wir planen den Moment</h3><p>Vom ersten Effekt bis zum letzten Funken stimmen wir Farben, Musik und Zeitpunkt mit dir und den Beteiligten vor Ort ab.</p></li>
+        <li><h3>Ihr schaut nach oben</h3><p>Am Veranstaltungstag übernehmen unsere Pyrotechniker den Aufbau und die Show. Du bleibst bei deinen Gästen.</p></li>
+      </ol>
+    </section>
+    <section class="faq wrap section" id="fragen" aria-labelledby="faq-title">
+      <div>
+        <p class="eyebrow">Gut zu wissen</p>
+        <h2 id="faq-title">Vor der <em>Show.</em></h2>
+      </div>
+      <div class="answers">
+        <details name="fragen"><summary>Was kostet ein Feuerwerk?</summary>
+          <p>Der Preis hängt vom Ort, der Größe der Show und den gewünschten Effekten ab. Nenne bei deiner Anfrage gerne einen Budgetrahmen. Dann kann FD Fireworks einschätzen, welche Variante dazu passt.</p>
+        </details>
+        <details name="fragen"><summary>Können wir unser Lieblingslied einbinden?</summary>
+          <p>Ja, gib den Titel und die gewünschte Stelle an, etwa den ersten Refrain. Die musikalische Begleitung und die Technik vor Ort werden bei der Planung abgestimmt.</p>
+        </details>
+        <details name="fragen"><summary>Ist ein Feuerwerk an unserer Location möglich?</summary>
+          <p>Das hängt vom Gelände und den Vorgaben am Veranstaltungsort ab. Eine genaue Adresse hilft dem Team, die Möglichkeiten und notwendigen Genehmigungen vorab zu prüfen.</p>
+        </details>
+        <details name="fragen"><summary>Was passt zu einem Event im Saal?</summary>
+          <p>Zum Eröffnungstanz kommen zum Beispiel Bodennebel oder kalte Funken infrage. Bei einem Bühnenauftritt kann Konfetti die Zugabe begleiten. Entscheidend ist, welche Effekte der Veranstaltungsort zulässt.</p>
+        </details>
+        <details name="fragen"><summary>Kann ich meinen Entwurf weitergeben?</summary>
+          <p>Im <a href="#studio">Show-Designer</a> kannst du deine Farbauswahl und die Form über einen Link teilen. Die Vorschau zeigt eine Idee. Wie sie sich vor Ort umsetzen lässt, klärst du direkt mit FD Fireworks.</p>
+        </details>
+      </div>
+    </section>
+    <section id="kontakt" aria-labelledby="contact-title">
+      <div class="wrap section contact-content">
+        <div class="contact-copy">
+          <p class="eyebrow">FD Fireworks · Bottrop</p>
+          <h2 id="contact-title">Was hast<br><em>du vor?</em></h2>
+          <address>
+            <a href="tel:+4920454149679">02045 414 96 79</a>
+            <a href="mailto:info@fd-fireworks.de">info@fd-fireworks.de</a>
+            <p>Feldhausener Str. 204<br>46244 Bottrop</p>
+          </address>
+        </div>
+        <form id="anfrage">
+          <h3>Show anfragen</h3>
+          <label for="event">Anlass</label>
+          <div class="select"><select id="event" name="event">
+            <option>Hochzeit</option><option>Bühne &amp; Festival</option><option>Firmenevent</option><option>Jubiläum</option><option selected>Sonstiger Anlass</option>
+          </select></div>
+          <div class="pair">
+            <div><label for="when">Wunschtermin</label><input id="when" name="when" type="date"></div>
+            <div><label for="place">Veranstaltungsort</label><input id="place" name="place" placeholder="Stadt oder Location" maxlength="100" autocomplete="off"></div>
+          </div>
+          <div class="pair">
+            <div><label for="guests">Gästezahl</label><input id="guests" type="number" inputmode="numeric" min="1" max="9999999" placeholder="Ungefähr"></div>
+            <div><label for="moment">Zeitpunkt</label><div class="select"><select id="moment">
+              <option>Noch offen</option><option>Eröffnung</option><option>Hochzeitstanz</option><option>Während der Show</option><option>Finale</option>
+            </select></div></div>
+          </div>
+          <label for="dream">Deine Idee</label>
+          <textarea id="dream" name="dream" rows="3" maxlength="760" placeholder="Was sollen deine Gäste erleben?"></textarea>
+          <div class="form-actions"><button type="submit" class="pill">E-Mail vorbereiten<svg aria-hidden="true"><use href="#spark"/></svg></button></div>
+          <p class="notice">Dein E-Mail-Programm öffnet einen Entwurf an FD Fireworks. Erst wenn du ihn dort sendest, erhält das Team deine Angaben.</p>
+          <div id="copybox" hidden><label for="draft">Anfragetext für info@fd-fireworks.de</label><textarea rows="6" readonly id="draft"></textarea><button type="button" class="copy">Text kopieren</button><span class="copy-status" role="status"></span></div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap foot">
+      <a href="#start" class="brand" aria-label="Zurück zum Start"><img src="assets/fd-fireworks.svg" alt="FD Fireworks" width="270" height="51"></a>
+      <span>Unabhängiger Designentwurf von <a href="https://www.phinix.media/" target="_blank" rel="noopener noreferrer">PHINIX.MEDIA</a> · KI-generierte Beispielbilder</span>
+      <div><a href="#fragen">Fragen</a><a href="https://www.fd-fireworks.de/" target="_blank" rel="noopener noreferrer">Offizielle Website</a><button type="button" class="about-open">Zur Demo</button></div>
+    </div>
+  </footer>
+  <dialog id="about" aria-labelledby="about-title">
+    <form method="dialog"><button class="dismiss" aria-label="Fenster schließen">×</button></form>
+    <p class="eyebrow">PHINIX.MEDIA</p>
+    <h2 id="about-title">Zur Demo</h2>
+    <p>Diese Seite ist ein unabhängiger Website-Entwurf für FD Fireworks aus Bottrop. Die Bilder und die simulierten Feuerwerke dienen zur Illustration.</p>
+    <p>Die Eingaben im Formular bleiben in deinem Browser, bis du einen Entwurf im E-Mail-Programm öffnest. Die Vorschau versendet keine Nachrichten. Geteilte Show-Links enthalten nur die gewählte Farbe und Form.</p>
+    <p>Die Seite lädt Schriften und Motive direkt vom eigenen Hosting. Beim Aufruf über GitHub Pages verarbeitet der Hostinganbieter Verbindungsdaten. <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Datenschutzhinweise von GitHub</a></p>
+    <p>Informationen zum Entwurf findest du bei <a href="https://www.phinix.media/" target="_blank" rel="noopener noreferrer">PHINIX.MEDIA</a>. Für ein konkretes Angebot wende dich an <a href="https://www.fd-fireworks.de/" target="_blank" rel="noopener noreferrer">FD Fireworks</a>.</p>
+  </dialog>
+</body>
+</html>

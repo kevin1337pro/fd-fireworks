@@ -1,0 +1,157 @@
+#studio {
+  border-top: 1px solid #fff2;
+  --studio-tint: #ffbc57;
+}
+#studio:empty { display: none }
+.studio-layout {
+  margin-top: clamp(36px, 4vw, 82px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(21rem, 1fr);
+  gap: clamp(34px, 5vw, 110px);
+  align-items: center;
+}
+.studio-theatre { position: relative; isolation: isolate }
+.studio-sky {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.73;
+  min-height: 340px;
+  position: relative;
+  background: #020409 url(assets/nacht.webp) 67% 72% / cover no-repeat;
+  overflow: hidden;
+  cursor: crosshair;
+}
+.studio-sky canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+}
+.studio-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: clamp(12px, 1.6vw, 28px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  pointer-events: none;
+  text-shadow: 0 1px 5px #000;
+}
+.studio-play {
+  display: inline-flex;
+  gap: .6rem;
+  align-items: center;
+  min-height: 44px;
+  padding: .6rem 1rem;
+  color: #fff;
+  border: 1px solid #ffffff50;
+  border-radius: 100px;
+  background: #07070ba8;
+  font-size: .9rem;
+  font-weight: 750;
+  pointer-events: auto;
+  transition: background .2s, border-color .2s;
+}
+.studio-play:hover { background: #141412; border-color: #ffffff9e }
+.studio-play svg { width: 1rem; height: 1rem; color: var(--studio-tint) }
+.studio-help { color: #eee; font-size: .875rem; font-weight: 600 }
+.studio-options { display: grid; gap: clamp(20px, 2.2vw, 36px) }
+.studio-options fieldset { min-width: 0; border: 0; margin: 0; padding: 0 }
+.studio-options legend {
+  margin-bottom: .85rem;
+  padding: 0;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  font-size: 1.2rem;
+}
+.studio-choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  justify-items: stretch;
+  gap: .4rem;
+}
+.studio-choices label { position: relative; cursor: pointer; min-width: 0 }
+.studio-choices input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  margin: 0;
+}
+.studio-option {
+  display: grid;
+  justify-items: center;
+  gap: .55rem;
+  color: var(--ash);
+  font-size: .875rem;
+  font-weight: 650;
+  padding-block: .35rem .7rem;
+  border-bottom: 2px solid #ffffff22;
+  transition: color .25s, border-color .25s;
+}
+.studio-choices input:checked + .studio-option { border-color: var(--studio-tint); color: var(--white) }
+.studio-choices input:focus-visible + .studio-option { outline: 2px solid var(--fire); outline-offset: 3px }
+.studio-choices label:hover .studio-option { color: var(--white) }
+.studio-dot {
+  height: 30px;
+  width: 30px;
+  margin: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff7, transparent 70%), var(--swatch);
+  transition: transform .24s;
+}
+.studio-choices input:checked + span .studio-dot { outline: 1px solid var(--swatch); outline-offset: 4px }
+.studio-choices label:hover .studio-dot { transform: scale(1.09) }
+.studio-option svg {
+  width: 36px;
+  height: 36px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.studio-choices input:checked + span svg { color: var(--studio-tint) }
+.studio-choices input[value="ring"] + span svg { stroke-dasharray: .3 4; stroke-width: 2.8 }
+.studio-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.25rem }
+.studio-share {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  font-size: .94rem;
+  min-height: 44px;
+  font-weight: 700;
+}
+.studio-share:hover { color: var(--fire) }
+.studio-copy { min-width: 0; width: 100%; color: var(--ash); font-size: .9rem }
+.studio-copy input {
+  display: block;
+  margin-top: .5rem;
+  padding: .6rem;
+  width: 100%;
+  font-size: 1rem;
+  color: var(--white);
+  background: #141412;
+  border: 1px solid #fff4;
+  border-radius: 6px;
+}
+@media (max-width: 900px) {
+  .studio-layout { grid-template-columns: 1fr; gap: 1.5rem }
+  .studio-sky { min-height: 0; aspect-ratio: 1.77 }
+  .studio-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 2rem }
+  .studio-actions { grid-column: 1 / -1 }
+}
+@media (max-width: 680px) {
+  .studio-options { grid-template-columns: 1fr; gap: 1.25rem }
+  .studio-options legend { margin-bottom: .45rem; font-size: 1.05rem }
+  .studio-sky { aspect-ratio: 1.24; min-height: 246px }
+  .studio-play { font-size: .875rem; padding-inline: .85rem }
+  .studio-help { font-size: .8rem; max-width: 9em; text-align: right }
+  .studio-actions { justify-content: center; gap: .35rem 1.25rem }
+  .studio-apply { flex-grow: 1 }
+  .studio-option { padding-block: .25rem .55rem; gap: .42rem }
+}
+@media (max-width: 380px) {
+  .studio-help { display: none }
+}
