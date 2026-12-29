@@ -506,6 +506,8 @@
   }
   share.addEventListener('click', () => {
     pause();
+    sky?.reset();
+    render(clock());
     linkField.value = shareLink();
     copyStatus.textContent = '';
     dialog.showModal();

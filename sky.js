@@ -241,7 +241,13 @@
     function drawShell(s,t,clock,alpha=1){
       if(t< -s.lead || t>s.life) return;
       const studio=timeline!==show;
-      const x=s.x*W, y=s.y*H, r=s.r*unit,c=colors[s.color];
+      // Leave space for the top tools on a short stage. On a tall phone,
+      // scale the display to the width so the flanking shells remain visible.
+      // Manually placed shots must always land at the pointer position.
+      const arranged=studio && s.start===undefined;
+      const inset=arranged?Math.min(46,Math.max(0,(420-H)*.255)):0;
+      const x=s.x*W, y=inset+s.y*(H-inset);
+      const r=s.r*(arranged?Math.min(H-inset,W*.87):unit),c=colors[s.color];
       if(t<.43)rise(s,t,x,y);
       if(t<0)return;
       const bloom=clamp(1-t/s.life), burst=Math.exp(-8*t);
